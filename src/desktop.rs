@@ -600,7 +600,9 @@ fn draw_start_menu(
                 unsafe {
                     let _ = syscall1(
                         EXECVE,
-                        CString::new(item).unwrap_or_default().as_ptr() as *const u8 as isize,
+                        CString::new(format!("/bin/{}", item))
+                            .unwrap_or_default()
+                            .as_ptr() as *const u8 as isize,
                     );
                 };
 

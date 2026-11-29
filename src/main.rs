@@ -6,11 +6,11 @@ use xunil::print;
 
 extern crate alloc;
 
+pub mod desktop;
 pub mod framebuffer;
 pub mod input;
-pub mod windowing;
 
-use crate::{framebuffer::map_framebuffer, windowing::main_loop};
+use crate::{desktop::main_loop, framebuffer::map_framebuffer};
 
 #[unsafe(no_mangle)]
 extern "C" fn main(_argc: i32, _argv: *const *const u8) -> i32 {
