@@ -1,7 +1,7 @@
 use xunil::{
     io::input::*,
     print,
-    syscall::{INPUT_READ, syscall2},
+    syscall::{XUNIL_INPUT_READ, syscall2},
 };
 
 pub struct Mouse {
@@ -245,7 +245,13 @@ pub fn input_read(kbd_buf: *mut KeyboardEvent, n: u8) -> usize {
         value: 0,
     }; 32];
     let n = n.min(32);
-    let len = unsafe { syscall2(INPUT_READ, input_buf.as_mut_ptr() as isize, n as isize) };
+    let len = unsafe {
+        syscall2(
+            XUNIL_INPUT_READ,
+            input_buf.as_mut_ptr() as isize,
+            n as isize,
+        )
+    };
     let mut current_event_n = 0;
 
     for i in 0..len {

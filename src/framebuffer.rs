@@ -1,6 +1,6 @@
 use xunil::{
     graphics::rgb,
-    syscall::{MAP_FRAMEBUFFER, syscall0},
+    syscall::{XUNIL_MAP_FRAMEBUFFER, syscall0},
 };
 
 pub const USER_FB_BASE: u64 = 0x0000_7F00_0000_0000;
@@ -81,7 +81,7 @@ pub fn get_framebuffer_size() -> (usize, usize) {
 }
 
 pub unsafe fn map_framebuffer() {
-    unsafe { syscall0(MAP_FRAMEBUFFER) };
+    unsafe { syscall0(XUNIL_MAP_FRAMEBUFFER) };
 }
 
 pub unsafe fn draw_window(buffer: *const u32, width: u32, height: u32, x: usize, y: usize) {

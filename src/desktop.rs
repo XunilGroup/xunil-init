@@ -26,13 +26,13 @@ use xunil::{
     mem::{free, malloc},
     print, println,
     shm::{SHM_SLOT_SIZE, USER_SHM_BASE, shm_open_rust},
-    syscall::{EXECVE, FRAMEBUFFER_SWAP, syscall0, syscall1},
+    syscall::{XUNIL_EXECVE, XUNIL_FRAMEBUFFER_SWAP, syscall0, syscall1},
 };
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn framebuffer_swap() -> i32 {
     unsafe {
-        return syscall0(FRAMEBUFFER_SWAP) as i32;
+        return syscall0(XUNIL_FRAMEBUFFER_SWAP) as i32;
     }
 }
 
@@ -599,7 +599,7 @@ fn draw_start_menu(
 
                 unsafe {
                     let _ = syscall1(
-                        EXECVE,
+                        XUNIL_EXECVE,
                         CString::new(format!("/bin/{}", item))
                             .unwrap_or_default()
                             .as_ptr() as *const u8 as isize,
