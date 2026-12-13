@@ -530,35 +530,13 @@ fn draw_start_menu(
     fb_height: usize,
     should_show_start: &mut bool,
     compositor_mouse: &mut CompositorMouse,
+    start_menu_items: &Vec<&str>,
 ) {
     let mut fake_window_buffer = WindowFrameBuffer {
         ptr: (USER_FB_BASE + 0x1000) as *mut u32,
         width: fb_width,
         height: fb_height,
     };
-
-    let mut directory_entries = Vec::<DirEntry>::with_capacity(255);
-    let directory_entries_count = getdents64(
-        CString::new("/boot/bin").unwrap_or_default().as_ptr() as *const i8,
-        directory_entries.as_mut_ptr() as *mut i8,
-    );
-
-    let mut start_menu_items = Vec::<&str>::with_capacity(255);
-
-    if directory_entries_count > 1 {
-        println!("Start menu items could not be loaded from /bin, using hardcoded list");
-        start_menu_items.extend(["doomgeneric", "shell", "badapple"]);
-    } else {
-        unsafe {
-            directory_entries.set_len(directory_entries_count as usize);
-        }
-
-        for dir_entry in directory_entries.iter() {
-            if let Some(name) = from_utf8(&dir_entry.name[0..dir_entry.name_len as usize]).ok() {
-                start_menu_items.push(name);
-            }
-        }
-    }
 
     const START_MENU_WIDTH: usize = 275;
     const START_MENU_HEIGHT: usize = 325;
@@ -690,6 +668,29 @@ pub fn main_loop() -> ! {
         wallpaper_buf,
     );
 
+    let mut directory_entries = Vec::<DirEntry>::with_capacity(255);
+    let directory_entries_count = getdents64(
+        CString::new("/boot/bin").unwrap_or_default().as_ptr() as *const i8,
+        directory_entries.as_mut_ptr() as *mut i8,
+    );
+
+    let mut start_menu_items = Vec::<&str>::with_capacity(255);
+
+    if directory_entries_count < 1 {
+        println!("Start menu items could not be loaded from /boot/bin, using hardcoded list");
+        start_menu_items.extend(["doomgeneric", "shell", "badapple"]);
+    } else {
+        unsafe {
+            directory_entries.set_len(directory_entries_count as usize);
+        }
+
+        for dir_entry in directory_entries.iter() {
+            if let Some(name) = from_utf8(&dir_entry.name[0..dir_entry.name_len as usize]).ok() {
+                start_menu_items.push(name);
+            }
+        }
+    }
+
     loop {
         unsafe { sleep_ms(1000 / 60) };
         process_messages(&mut private_ipcs, fb_width, fb_height);
@@ -705,7 +706,13 @@ pub fn main_loop() -> ! {
         send_events(&kbd_events, kbd_events_n, &mut private_ipcs);
 
         if should_show_start {
-            draw_start_menu(fb_width, fb_height, &mut should_show_start, &mut mouse);
+            draw_start_menu(
+                fb_width,
+                fb_height,
+                &mut should_show_start,
+                &mut mouse,
+                &start_menu_items,
+            );
         }
         // dock start button
         rectangle_filled(0, fb_height - 20, 30, 20, rgb(120, 174, 67));
