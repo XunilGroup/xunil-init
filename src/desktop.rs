@@ -12,12 +12,13 @@ use alloc::{
     string::{String, ToString},
     vec::Vec,
 };
-use core::{fmt::Write, sync::atomic::AtomicU64};
+use core::{fmt::Write, str::from_utf8, sync::atomic::AtomicU64};
 use spin::mutex::Mutex;
 
 use xunil::{
     graphics::{font_render::render_text, framebuffer::WindowFrameBuffer, rgb},
     io::{
+        file::{DirEntry, getdents64},
         input::KeyboardEvent,
         ipc::{Permissions, create_port_rust, manage_port_rust, read_port_rust, write_port_rust},
         time::{Timeval, Timezone, gettimeofday, sleep_ms},
@@ -536,7 +537,29 @@ fn draw_start_menu(
         height: fb_height,
     };
 
-    const START_MENU_ITEMS: [&str; 3] = ["doomgeneric", "shell", "badapple"];
+    let mut directory_entries = Vec::<DirEntry>::with_capacity(255);
+    let directory_entries_count = getdents64(
+        CString::new("/boot/bin").unwrap_or_default().as_ptr() as *const i8,
+        directory_entries.as_mut_ptr() as *mut i8,
+    );
+
+    let mut start_menu_items = Vec::<&str>::with_capacity(255);
+
+    if directory_entries_count > 1 {
+        println!("Start menu items could not be loaded from /bin, using hardcoded list");
+        start_menu_items.extend(["doomgeneric", "shell", "badapple"]);
+    } else {
+        unsafe {
+            directory_entries.set_len(directory_entries_count as usize);
+        }
+
+        for dir_entry in directory_entries.iter() {
+            if let Some(name) = from_utf8(&dir_entry.name[0..dir_entry.name_len as usize]).ok() {
+                start_menu_items.push(name);
+            }
+        }
+    }
+
     const START_MENU_WIDTH: usize = 275;
     const START_MENU_HEIGHT: usize = 325;
     const START_MENU_ITEM_WIDTH: usize = 200;
@@ -579,11 +602,11 @@ fn draw_start_menu(
         0,
         start_menu_y,
         START_MENU_WIDTH,
-        START_MENU_HEIGHT - (START_MENU_ITEM_HEIGHT + START_MENU_SPACING) * START_MENU_ITEMS.len(),
+        START_MENU_HEIGHT - (START_MENU_ITEM_HEIGHT + START_MENU_SPACING) * start_menu_items.len(),
         rgb(255, 255, 255),
     );
 
-    for item in START_MENU_ITEMS {
+    for item in start_menu_items.iter() {
         add_button(
             &mut fake_window_buffer,
             compositor_mouse,
@@ -621,7 +644,7 @@ fn draw_start_menu(
             0,
             fb_height - 20 - 5 - START_MENU_HEIGHT,
             START_MENU_ITEM_WIDTH,
-            START_MENU_ITEMS.len() * (START_MENU_ITEM_HEIGHT + START_MENU_SPACING),
+            start_menu_items.len() * (START_MENU_ITEM_HEIGHT + START_MENU_SPACING),
         )
         && !point_in_rect(
             compositor_mouse.x,
