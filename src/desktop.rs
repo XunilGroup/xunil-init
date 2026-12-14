@@ -601,7 +601,7 @@ fn draw_start_menu(
                 unsafe {
                     let _ = syscall1(
                         XUNIL_EXECVE,
-                        CString::new(format!("/bin/{}", item))
+                        CString::new(format!("/boot/bin/{}", item))
                             .unwrap_or_default()
                             .as_ptr() as *const u8 as isize,
                     );
@@ -685,7 +685,10 @@ pub fn main_loop() -> ! {
         }
 
         for dir_entry in directory_entries.iter() {
-            if let Some(name) = from_utf8(&dir_entry.name[0..dir_entry.name_len as usize]).ok() {
+            if let Some(name) = from_utf8(&dir_entry.name[0..dir_entry.name_len as usize]).ok()
+                && name != "."
+                && name != ".."
+            {
                 start_menu_items.push(name);
             }
         }
