@@ -12,7 +12,7 @@ use alloc::{
     string::{String, ToString},
     vec::Vec,
 };
-use core::{fmt::Write, str::from_utf8, sync::atomic::AtomicU64};
+use core::{str::from_utf8, sync::atomic::AtomicU64};
 use spin::mutex::Mutex;
 
 use xunil::{
@@ -94,9 +94,7 @@ pub fn fnv1a_hex(data: String) -> String {
         hash = hash.wrapping_mul(0x100000001b3);
     }
 
-    let mut out = String::new();
-    write!(&mut out, "{:016x}", hash).unwrap();
-    out
+    format!("{:016x}", hash)
 }
 
 pub fn rand(seed: &mut u64) -> u64 {
@@ -243,7 +241,9 @@ pub fn update_mouse(fb_width: usize, fb_height: usize, mouse: &mut CompositorMou
     mouse.y = (mouse.y as i64 + rel_y as i64).clamp(0, fb_height as i64 - 1) as usize;
 
     if let Some(dragged_window_pid) = mouse.dragged_window {
-        let dragged_window = windows.get_mut(&dragged_window_pid).unwrap();
+        let Some(dragged_window) = windows.get_mut(&dragged_window_pid) else {
+            return;
+        };
         dragged_window.x = (dragged_window.x as i64 + rel_x as i64)
             .clamp(0, fb_width as i64 - dragged_window.width as i64 - 2)
             as usize;
