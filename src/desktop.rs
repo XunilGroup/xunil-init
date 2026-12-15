@@ -165,7 +165,7 @@ fn request_window_buf(
 
     let shm_size = (width * height * size_of::<u32>()) as u64;
 
-    if shm_id == -1 {
+    if shm_id < 0 {
         print("Could not get SHM");
         return;
     }
