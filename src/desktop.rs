@@ -686,8 +686,7 @@ pub fn main_loop() -> ! {
 
         for dir_entry in directory_entries.iter() {
             if let Some(name) = from_utf8(&dir_entry.name[0..dir_entry.name_len as usize]).ok()
-                && name != "."
-                && name != ".."
+                && !([".", "..", "init", "helloworld"].contains(&name))
             {
                 start_menu_items.push(name);
             }
