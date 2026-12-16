@@ -18,7 +18,7 @@ use spin::mutex::Mutex;
 use xunil::{
     graphics::{font_render::render_text, framebuffer::WindowFrameBuffer, rgb},
     io::{
-        file::{DirEntry, getdents64},
+        file::{DirEntry, fclose, fopen, getdents64},
         input::KeyboardEvent,
         ipc::{Permissions, create_port_rust, manage_port_rust, read_port_rust, write_port_rust},
         time::{Timeval, Timezone, gettimeofday, sleep_ms},
@@ -669,10 +669,17 @@ pub fn main_loop() -> ! {
     );
 
     let mut directory_entries = Vec::<DirEntry>::with_capacity(255);
-    let directory_entries_count = getdents64(
+    let fd = fopen(
         CString::new("/boot/bin").unwrap_or_default().as_ptr() as *const i8,
-        directory_entries.as_mut_ptr() as *mut i8,
+        0,
     );
+
+    let directory_entries_count = getdents64(
+        fd as i64,
+        directory_entries.as_mut_ptr() as *mut i8,
+        (255 * size_of::<DirEntry>()) as u64,
+    );
+    fclose(fd);
 
     let mut start_menu_items = Vec::<&str>::with_capacity(255);
 
