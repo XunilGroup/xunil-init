@@ -674,11 +674,15 @@ pub fn main_loop() -> ! {
         0,
     );
 
-    let directory_entries_count = getdents64(
-        fd as i64,
-        directory_entries.as_mut_ptr() as *mut i8,
-        directory_entries.capacity() as u64,
-    );
+    let directory_entries_count = if fd.is_null() {
+        0
+    } else {
+        getdents64(
+            unsafe { (*fd).fd },
+            directory_entries.as_mut_ptr() as *mut i8,
+            directory_entries.capacity() as u64,
+        )
+    };
     fclose(fd);
 
     let mut start_menu_items = Vec::<&str>::with_capacity(255);
