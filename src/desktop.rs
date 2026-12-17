@@ -12,7 +12,7 @@ use alloc::{
     string::{String, ToString},
     vec::Vec,
 };
-use core::{str::from_utf8, sync::atomic::AtomicU64};
+use core::sync::atomic::AtomicU64;
 use spin::mutex::Mutex;
 
 use xunil::{
